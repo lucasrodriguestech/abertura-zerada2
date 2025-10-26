@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abertura Zerada: Mobilidade Diária e Alongamento</title>
+    <style>
+        :root {
+            --color-primary: #1e3a8a;
+            --color-secondary: #3b82f6;
+            --color-text: #fff;
+            --color-card: #262a36;
+            --color-accent: #dbeafe;
+            --color-complete: #16a34a;
+            --color-warn: #fbbf24;
+            --timer-bg: #182139;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+      }
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #093373 100%);
+            min-height: 100vh;
+            color: var(--color-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: var(--color-card);
+            margin: 32px auto 0 auto;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            overflow: hidden;
+            padding: 2rem 2rem 2.5rem 2rem;
+        }
+        .titulo {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--color-accent);
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+        .subtitulo {
+            color: #a3aaff;
+            font-size: 1.03rem;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        .dias-nav {
+            display: flex;
+            gap: .6rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .dias-nav button {
+            background: #243163;
+            color: var(--color-accent);
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            padding: .6rem 1.4rem;
+            cursor: pointer;
+            transition: background .18s;
+        }
+        .dias-nav button.selected {
+            background: var(--color-secondary);
+            color: var(--color-text);
+        }
+        .exercicio-card {
+            background: #23263d;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            padding: 18px 18px 12px 18px;
+            box-shadow: 0 2px 8px #1115;
+        }
+        .exercicio-titulo {
+            font-size: 1.15rem;
+            color: var(--color-accent);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            margin-bottom: 7px;
+        }
+        .exercicio-img {
+            display: block;
+            margin: 0 auto 10px auto;
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            filter: saturate(1.25) drop-shadow(0 2px 10px #111a);
+            background: #dadffd0c;
+            border-radius: 50%;
+        }
+        .exercicio-desc {
+            font-size: .98rem;
+            margin-bottom: 10px;
+            color: #e4e7ff;
+        }
+        .exercicio-timer {
+            background: var(--timer-bg);
+            width: 75px; 
+            border-radius: 7px;
+            color: var(--color-warn);
+            font-family: monospace;
+            font-size: 1.09rem;
+            padding: 2px 5px; 
+            text-align: center;
+            margin-bottom: 10px;
+            margin-top: 0;
+            display:inline-block;
+        }
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 6px;
+        }
+        .check-row input[type='checkbox'] {
+            width: 22px; height: 22px;
+            accent-color: var(--color-secondary);
+        }
+        .descanso-icone {
+            font-size: 2.3rem;
+            display: block;
+            text-align: center;
+            margin: 16px 0 24px 0;
+        }
+        .espacate-section {
+            background: #322c42;
+            border-radius: 14px;
+            margin-bottom: 7px;
+            padding: 12px 18px;
+            box-shadow: 0 1px 6px #1115;
+        }
+        .espacate-section .exercicio-titulo {
+            color: #fbbf24;
+        }
+        .final-msg {
+            color: var(--color-complete);
+            text-align:center;
+            font-weight: 500;
+            font-size: 1.05rem;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="titulo">Abertura Zerada</div>
+        <div class="subtitulo">
+          Mobilidade Diária e Alongamento<br>
+          Sessões de 5 a 10 minutos - Progresso para a abertura total <br> <span style="color:#facc15">Finalize sempre com o espacate!</span>
+        </div>
+        <div class="dias-nav" id="diasNav"></div>
+        <form id="exerciciosDia">
+            <!-- Exercícios entram aqui -->
+        </form>
+        <div id="descanso"></div>
+    </div>
+    <script>
+    // Estrutura dos exercícios do ciclo (texto + imagens freepik)
+    const dias = [
+        {
+            nome: "Alongamento e mobilidade inicial",
+            exercicios: [
+                {
+                    titulo: "Borboleta Sentado",
+                    img: "https://img.freepik.com/vetores-gratis/conjunto-de-personagem-mulher-fazendo-alongamento-pernas-exercicios-de-yoga_1150-50220.jpg",
+                    tempo: 30,
+                    explicacao: "Sentado, junte as solas dos pés, deixe os joelhos caírem para os lados e incline o tronco para a frente, mantendo as costas retas. Alonga virilha e glúteos."
+                },
+                {
+                    titulo: "Afundo Lateral Dinâmico",
+                    img: "https://img.freepik.com/vetores-premium/conjunto-de-mulheres-realizando-exercicios-de-alongamento-ilustracao-vetorial-dos-personagens_152558-580.jpg?w=740",
+                    tempo: 40,
+                    explicacao: "Em pé, pés afastados, transfira o peso de um lado para o outro flexionando um joelho, outro estendido. Alterna L/D. Melhora abertura e mobilidade lateral."
+                },
+                {
+                    titulo: "Rotação de Quadril Deitado",
+                    img: "https://img.freepik.com/vetores-premium/conjunto-de-mulheres-realizando-varios-exercicios-ilustracao-vetorial_152558-946.jpg?w=740",
+                    tempo: 30,
+                    explicacao: "Deite-se de costas e segure um joelho dobrado, realizando movimentos circulares com o quadril (15s cada lado). Ativa articulação de forma suave."
+                },
+            ]
+        },
+        {
+            nome: "Flexibilidade e amplitude",
+            exercicios: [
+                {
+                    titulo: "Abertura de Pernas Sentado",
+                    img: "https://img.freepik.com/vetores-premium/menina-fazendo-alongamento-de-pernas-ilustracao-vetorial_160672-2393.jpg?w=740",
+                    tempo: 45,
+                    explicacao: "Sentado, pernas afastadas, incline corpo à frente com braços estendidos, encostando o peito o máximo possível no chão. Alonga posteriores e virilha."
+                },
+                {
+                    titulo: "Pose do Sapo",
+                    img: "https://img.freepik.com/vetores-premium/menina-fazendo-postura-de-ioga-feliz-ilustracao-cultural-dos-desenhos-animados_202271-1233.jpg?w=740",
+                    tempo: 40,
+                    explicacao: "Ajoelhe no solo, abra joelhos e apoie antebraços, mantenha quadris alinhados e sinta o alongamento na parte interna das coxas. Melhora mobilidade profunda."
+                },
+                {
+                    titulo: "Flexão de Quadril em Pé",
+                    img: "https://img.freepik.com/vetores-gratis/pare-de-pessoas-realizando-exercicios-de-alongamento-no-chao_1150-35994.jpg?w=740",
+                    tempo: 30,
+                    explicacao: "Em pé, mantenha apoio numa cadeira e traga o joelho ao peito, alternando lados. Trabalha flexibilidade do quadril e ativa o core."
+                },
+            ]
+        },
+        {
+            nome: "Potência e controle articular",
+            exercicios: [
+                {
+                    titulo: "Frog Stretch",
+                    img: "https://img.freepik.com/vetores-premium/menina-fazendo-varios-alongamentos-ilustracao-vetorial-dos-desenhos-animados_160672-2957.jpg?w=740",
+                    tempo: 45,
+                    explicacao: "De quatro apoios, abra joelhos lateralmente e empurre o quadril para trás, mantendo o tronco firme e alinhado. Trabalha amplitude profunda e força de sustentação."
+                },
+                {
+                    titulo: "Mobilidade do Tornozelo",
+                    img: "https://img.freepik.com/vetores-gratis/conjunto-de-personagem-mulher-fazendo-alongamento-para-exercitar-ilustracao-esporte_1150-50269.jpg",
+                    tempo: 30,
+                    explicacao: "Em pé, realize movimentos circulares e de flexão/extensão com tornozelos. Alterna pés. Essencial para proteger joelhos nas aberturas."
+                },
+                {
+                    titulo: "Agachamento Profundo",
+                    img: "https://img.freepik.com/vetores-gratis/set-mulher-fazendo-exercicios-yoga-alongando-ilustracao-desenhada-mao_1150-42669.jpg",
+                    tempo: 40,
+                    explicacao: "Fique com os pés totalmente apoiados e faça agachamento profundo, mantendo o peito aberto e a coluna reta. Trabalha abertura de quadril e força."
+                },
+            ]
+        },
+        {
+            nome: "Integração e relaxamento",
+            exercicios: [
+                {
+                    titulo: "Rotação de Tronco Sentado",
+                    img: "https://img.freepik.com/vetores-premium/conjunto-de-pessoas-fazendo-varios-exercicios-de-alongamento-ilustracao-vetorial_160672-3646.jpg?w=740",
+                    tempo: 30,
+                    explicacao: "Sentado, cruze uma perna sobre a outra e gire o tronco, olhando para trás (15s cada lado). Relaxa a coluna e equilibra postura."
+                },
+                {
+                    titulo: "Flexão Lateral de Tronco",
+                    img: "https://img.freepik.com/vetores-premium/menina-fazendo-alongamentos-varios-tronco-desenho-ilustracao-vetorial_160672-2958.jpg?w=740",
+                    tempo: 30,
+                    explicacao: "De pé, incline lateralmente levando o braço acima da cabeça, alternando os lados. Melhora mobilidade lateral e costal."
+                },
+                {
+                    titulo: "Alongamento Borboleta Estático",
+                    img: "https://img.freepik.com/vetores-gratis/conjunto-de-personagem-mulher-fazendo-alongamento-pernas-exercicios-de-yoga_1150-50220.jpg",
+                    tempo: 30,
+                    explicacao: "Repita a borboleta do dia 1 como relaxamento final."
+                },
+            ]
+        }
+    ];
+
+    const espacate = {
+        titulo: "Espacate Final",
+        img: "https://img.freepik.com/vetores-premium/menina-fazendo-alongamento-cobra-ou-postura-espacate-ilustracao-dos-desenhos-animados_160672-4175.jpg?w=740",
+        tempo: 60,
+        explicacao: "Apoie as mãos ao lado do corpo, deslize os pés para frente e para trás até sentir o limite confortável. Mantenha 1 minuto, sem forçar, priorizando a boa postura. Esse é momento de testar sua evolução - tire uma foto se quiser comparar!"
+    };
+
+    // Estado
+    let diaAtual = 0;
+    let checks = Array(dias.length).fill().map(() => []);
+    let espacateCheck = Array(dias.length).fill(false);
+
+    // Dias nav
+    function renderDiasNav() {
+        let nav = '';
+        for (let d = 0; d < dias.length; d++)
+            nav += `<button type="button" class="${d===diaAtual ? 'selected': ''}" onclick="mudaDia(${d})">Dia ${d+1}</button>`;
+        document.getElementById('diasNav').innerHTML = nav;
+    }
+    // Exercícios e checklist
+    function renderExercicios() {
+        const list = dias[diaAtual].exercicios;
+        let html = '';
+        for (let i = 0; i < list.length; i++) {
+            html += `
+            <div class="exercicio-card">
+                <div class="exercicio-titulo"><input type="checkbox" ${checks[diaAtual][i] ? "checked" : ""} 
+                onchange="marcaEx(${i})"> ${list[i].titulo}</div>
+                <img class="exercicio-img" src="${list[i].img}" alt="${list[i].titulo}">
+                <div class="exercicio-desc">${list[i].explicacao}</div>
+                <div class="exercicio-timer" id="timer${i}">${segFormat(list[i].tempo)}</div>
+                <button type="button" onclick="timerStart(${i}, ${list[i].tempo})" 
+                style="padding:5px 16px;background:#4452c2;color:white;border:none;border-radius:7px;font-weight:500;cursor:pointer;">Iniciar Timer</button>
+            </div>`;
+        }
+        // Espacate sempre no fim
+        html += `
+        <div class="espacate-section">
+          <div class="exercicio-titulo"><input type="checkbox" ${espacateCheck[diaAtual] ? "checked" : ""} 
+                onchange="marcaEspacate()"> Espacate Final <span style="font-size:1.4rem;">💪</span></div>
+          <img class="exercicio-img" src="${espacate.img}" alt="Espacate">
+          <div class="exercicio-desc">${espacate.explicacao}</div>
+          <div class="exercicio-timer" id="esp-timer">${segFormat(espacate.tempo)}</div>
+          <button type="button" onclick="timerStart('esp', ${espacate.tempo})" 
+                style="padding:5px 16px;background:#51cf66;color:#202a49;border:none;border-radius:7px;font-weight:500;cursor:pointer;">Iniciar Timer</button>
+        </div>`;
+
+        // Feedback final
+        let allFeitos = checkAllDone();
+        if (allFeitos)
+            html += `<div class="final-msg">Parabéns! Todos os exercícios de hoje completos. Mantenha consistência para ver avanços claros na abertura 👏</div>`;
+        document.getElementById('exerciciosDia').innerHTML = html;
+    }
+    // Helper de formatar tempo
+    function segFormat(seg) {
+        let m = Math.floor(seg/60);
+        let s = seg%60;
+        return `${m<10?'0':''}${m}:${s<10?'0':''}${s}`;
+    }
+    // Timer
+    let timerRef = {};
+    function timerStart(idx, t) {
+        let id = idx==='esp' ? 'esp-timer' : `timer${idx}`;
+        let btn = event.target;
+        if (timerRef[id]) clearInterval(timerRef[id]);
+        let segundos = t;
+        document.getElementById(id).innerText = segFormat(segundos);
+        btn.disabled = true;
+        timerRef[id] = setInterval(()=>{
+            segundos--;
+            document.getElementById(id).innerText = segFormat(segundos);
+            if (segundos<=0) {
+                clearInterval(timerRef[id]);
+                btn.disabled = false;
+                document.getElementById(id).innerText = "Concluído!";
+            }
+        }, 1000);
+    }
+    // Check
+    function marcaEx(i) {
+        checks[diaAtual][i] = !checks[diaAtual][i];
+        renderExercicios();
+        checkAllDone();
+    }
+    function marcaEspacate() {
+        espacateCheck[diaAtual] = !espacateCheck[diaAtual];
+        renderExercicios();
+    }
+    function checkAllDone() {
+        return (
+            checks[diaAtual].filter(Boolean).length === dias[diaAtual].exercicios.length && espacateCheck[diaAtual]
+        );
+    }
+    // Dias e descanso
+    function mudaDia(idx) {
+        diaAtual = idx;
+        // Preenche arrays se for novo
+        if (!checks[diaAtual]) checks[diaAtual] = [];
+        if (espacateCheck[diaAtual] === undefined) espacateCheck[diaAtual] = false;
+        renderDiasNav();
+        renderExercicios();
+        renderDescanso();
+    }
+    function renderDescanso() {
+        let diaFeitos = checks.map((arr) => arr.filter(Boolean).length === dias[0].exercicios.length).reduce((a,b)=>a+b,0);
+        let diasSeq = 0;
+        for (let d = 0; d < 4; d++) {
+            if (checks[d].filter(Boolean).length === dias[d].exercicios.length && espacateCheck[d])
+                diasSeq++;
+            else break;
+        }
+        let msg = "";
+        if (diasSeq >= 4)
+            msg = `<div class="descanso-icone">💤</div><div class="final-msg" style="color:#fbbf24">Recomendado descanso ou rotina leve! Seu corpo também evolui no repouso.</div>`;
+        document.getElementById('descanso').innerHTML = msg;
+    }
+    // Inicia
+    renderDiasNav();
+    renderExercicios();
+    renderDescanso();
+    </script>
+</body>
+</html>
